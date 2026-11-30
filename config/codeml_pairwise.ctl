@@ -1,0 +1,15 @@
+      seqfile = SEQFILE
+      outfile = OUTFILE
+        noisy = 0
+      verbose = 0
+      runmode = -2        * pairwise ML (dN/dS between each pair)
+      seqtype = 1         * codons
+    CodonFreq = 2         * F3X4
+        model = 0
+      NSsites = 0
+        icode = 0
+    fix_kappa = 0
+        kappa = 2
+    fix_omega = 0
+        omega = 0.5
+    cleandata = 0         * keep ambiguous columns (NNN from the stops)

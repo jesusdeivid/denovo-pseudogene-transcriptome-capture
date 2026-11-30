@@ -1,0 +1,13 @@
+name: pg_annot
+channels: [conda-forge, bioconda, defaults]
+dependencies:
+  - python=3.11
+  - transdecoder=5.7.1
+  - blast=2.15.0
+  - diamond=2.1.9
+  - hmmer=3.4
+  - cd-hit=4.8.1
+  - exonerate=2.4.0
+  - miniprot=0.13
+  - seqkit=2.8.0
+  - busco=5.7.1

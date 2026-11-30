@@ -1,0 +1,115 @@
+# ---------------------------------------------------------------------------
+# Core configuration of the pipeline for de novo transcribed pseudogenes
+# ---------------------------------------------------------------------------
+samples: config/samples.tsv
+species: 
+  - congestiflorus
+  - pulverulentus
+  - subsessilis
+  - productus
+  - speciosus
+  - strobilaceus
+threads: 20
+
+assemblies:                      # existing Trinity assemblies (mandatory entry)
+  congestiflorus: assemblies/congestiflorus_Trinity.fasta
+  pulverulentus: assemblies/pulverulentus_Trinity.fasta
+  subsessilis: assemblies/subsessilis_Trinity.fasta
+  productus: assemblies/productus_Trinity.fasta
+  speciosus: assemblies/speciosus_Trinity.fasta
+  strobilaceus: assemblies/strobilaceus_Trinity.fasta
+
+refs:
+  swissprot_faa: refs/uniprot_sprot.fasta          # external (cured) parentals
+  outgroup_faa:  refs/outgroup_proteome.fasta      # annotated proteome of closely related species
+  outgroup_cds:  refs/outgroup_cds.fasta
+  pfam_hmm:      refs/Pfam-A.hmm
+  univec:        refs/UniVec_Core
+  busco_lineage: refs/busco_downloads/lineages/eukaryota_odb10
+
+# ---------------------- Step 1: clean -------------------------
+fastp:
+  min_len: 50
+  qual_phred: 20
+  unqualified_pct: 30
+  cut_window: 4
+  cut_mean_qual: 20
+
+# ---------------------- Step 3: redundancy reduction -------------------
+cdhit:
+  identity: 0.98        # CONSERVATIVE: 0.95 collapses recent back-copies
+  word: 10
+
+# ---------------------- Step 4: homology / parental --------------------
+homology:
+  diamond_evalue: 1.0e-10
+  diamond_subject_cov: 0.50     # minimum fraction of parental protein covered
+  min_aln_aa: 80                # minimum aligned amino acids
+  tblastn_evalue: 1.0e-10
+  tblastn_max_target_seqs: 50
+
+# ---------------------- Step 5: detection of disruptions -------------------
+disruption:
+  min_flank_aa: 15          # aa aligned upstream and downstream of the disruption
+  min_internal_frac: 0.05   # disruption must be >5% away from the start/end of the alignment
+  ignore_terminal_stop: true
+  max_homopolymer: 5        # indel within a homopolymer >=6 nt -> suspicious
+  low_complexity_window: 20
+  low_complexity_max_frac: 0.60
+
+# ---------------------- Step 6: validation by reads ----------------------
+readback:
+  anchor_bp: 25             # minimum anchoring on each side of the disruption
+  min_support_reads: 10     # reads that confirm the sequence assembled within the window
+  max_alt_fraction: 0.10    # maximum fraction of reads that "restore" the reading frame/sense
+  min_depth: 20             # minimum depth at the codon/indel site
+  min_libraries: 1          # minimum number of independent libraries providing support
+  max_coverage_step: 3.0    # coverage jump from flank to flank (retained intron)
+  min_base_quality: 20
+  min_mapping_quality: 1
+  coverage_flank_bp: 100
+
+# ---------------------- Step 7: expression --------------------------------
+expression:
+  min_tpm: 0.5
+  bootstraps: 100
+  require_boot_ci_gt0: true
+  min_unique_diagnostic_reads: 5
+
+# ---------------------- Step 8: parentals/paralogues ----------------------
+parent:
+  min_nt_identity: 0.75     # below that, the "parental" is too remote
+  max_nt_identity: 0.985    # above this: allele/isoform/assembly error
+  min_aln_nt: 150
+  min_parent_cds_coverage: 0.70
+  forbid_same_trinity_gene: true   # intact isoform from the same Trinity gene -> NMD/IR
+  omega_min: 0.35           # operational threshold of complementary evolutionary evidence
+  omega_lrt_alpha: 0.05
+  max_ds: 2.0
+  min_valid_codons: 50
+
+# ---------------------- Step 9: independent corroboration ----------------
+corroboration:
+  second_assembler: true    # rnaSPAdes on the same reads
+  min_identity_second: 0.995
+
+# ---------------------- Step 10: final classification ---------------------
+
+classification:
+  strategies:
+    - conservative
+    - expanded
+
+  require_coding_context: true
+  require_readback: true
+  require_expression: true
+
+  second_asm_flank_bp: 25
+  second_asm_require_exact_site: true
+  second_asm_require_exact_flanks: true
+
+  omega_as_mandatory: false
+  saturated_ds_as_positive: false
+  require_unique_diagnostic_reads: false
+
+  keep_unresolved: true

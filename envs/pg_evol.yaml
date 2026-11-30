@@ -1,0 +1,11 @@
+name: pg_evol
+channels: [conda-forge, bioconda, defaults]
+dependencies:
+  - python=3.11
+  - mafft=7.525
+  - macse=2.07
+  - paml=4.10.7
+  - hyphy=2.5.60
+  - orthofinder=2.5.5
+  - diamond=2.1.9
+  - trimal=1.4.1

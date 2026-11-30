@@ -1,0 +1,7 @@
+species	sample	library	fq1	fq2	strandedness
+congestiflorus	congestiflorus_S1	lib1	raw/congestiflorus_R1.fastq.gz	raw/congestiflorus_R2.fastq.gz	unstranded
+pulverulentus	pulverulentus_S2	lib1	raw/pulverulentus_R1.fastq.gz	raw/pulverulentus_R2.fastq.gz	unstranded
+subsessilis	subsessilis_S3	lib1	raw/subsessilis_R1.fastq.gz	raw/subsessilis_R2.fastq.gz	unstranded
+productus	productus_S4	lib1	raw/productus_R1.fastq.gz	raw/productus_R2.fastq.gz	unstranded
+speciosus	speciosus_S5	lib1	raw/speciosus_R1.fastq.gz	raw/speciosus_R2.fastq.gz	unstranded
+strobilaceus	strobilaceus_S6	lib1	raw/strobilaceus_R1.fastq.gz	raw/strobilaceus_R2.fastq.gz	unstranded
